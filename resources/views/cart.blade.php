@@ -64,10 +64,7 @@
                             <x-price :amount="$total" class="fs-4 fw-bold text-brand" />
                         </div>
                         @auth
-                            <form method="post" action="{{ route('orders.store') }}">
-                                @csrf
-                                <button type="submit" class="btn btn-brand w-100 btn-lg">Realizar pedido</button>
-                            </form>
+                            <a href="{{ route('checkout') }}" class="btn btn-brand w-100 btn-lg">Realizar pedido</a>
                         @else
                             <button type="button" class="btn btn-brand w-100 btn-lg" data-open-login>Inicia sesión para pedir</button>
                         @endauth

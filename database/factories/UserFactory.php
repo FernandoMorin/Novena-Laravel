@@ -29,6 +29,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => 'user',
         ];
     }
 
@@ -36,6 +37,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'admin',
+        ]);
+    }
+
+    public function ventas(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'ventas',
+        ]);
+    }
+
+    public function almacen(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'almacen',
         ]);
     }
 }

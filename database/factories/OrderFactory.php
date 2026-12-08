@@ -19,4 +19,12 @@ class OrderFactory extends Factory
             'status' => 'pendiente',
         ];
     }
+
+    public function paid(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'payment_status' => 'aprobado',
+            'paid_at' => now(),
+        ]);
+    }
 }

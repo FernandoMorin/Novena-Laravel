@@ -25,6 +25,11 @@ class OrderSeeder extends Seeder
 
             $order = $user->orders()->create([
                 'status' => $status,
+                'payment_status' => $status === 'pendiente' ? 'pendiente' : 'aprobado',
+                'paid_at' => $status === 'pendiente' ? null : now(),
+                'address' => 'Av. Venustiano Carranza 2405, Los Filtros, San Luis Potosí',
+                'latitude' => 22.1449,
+                'longitude' => -101.0137,
                 'total' => $products->sum(fn (Product $product) => $product->price * $lines[$product->name]),
             ]);
 

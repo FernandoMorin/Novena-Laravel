@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -22,9 +22,27 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    /** Rol => nombre que se muestra. Todos menos `user` son empleados con acceso al panel. */
+    public const ROLES = [
+        'admin' => 'Administrador',
+        'ventas' => 'Ventas',
+        'almacen' => 'Almacén',
+        'user' => 'Cliente',
+    ];
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->hasRole('admin', 'ventas', 'almacen');
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
     }
 
     /**

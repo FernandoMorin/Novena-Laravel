@@ -15,6 +15,7 @@
                             <th>Fecha</th>
                             <th>Artículos</th>
                             <th>Estado</th>
+                            <th>Pago</th>
                             <th class="text-end">Total</th>
                             <th></th>
                         </tr>
@@ -26,6 +27,7 @@
                                 <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
                                 <td>{{ $order->items_count }}</td>
                                 <td><x-order-status :status="$order->status" /></td>
+                                <td><x-payment-status :status="$order->payment_status" /></td>
                                 <td class="text-end"><x-price :amount="$order->total" /></td>
                                 <td class="text-end"><a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-dark">Ver</a></td>
                             </tr>

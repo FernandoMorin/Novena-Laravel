@@ -38,6 +38,7 @@ class ProductSeeder extends Seeder
                 'name' => $name,
                 'description' => $description,
                 'price' => $price,
+                'stock' => 20,
                 'image_path' => $image,
                 'is_featured' => $featured,
                 'category_id' => $categories[$category],

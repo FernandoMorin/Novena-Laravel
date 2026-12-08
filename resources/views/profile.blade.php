@@ -6,9 +6,15 @@
                 <h2 class="h4 mt-2 mb-0">{{ $user->name }}</h2>
                 <p class="text-body-secondary">{{ $user->email }}</p>
                 <p class="mb-3"><span class="badge text-bg-light">{{ $user->isAdmin() ? 'Administrador' : 'Cliente' }}</span></p>
-                <a href="{{ route('orders.index') }}" class="btn btn-outline-dark">
-                    <i class="bi bi-receipt me-1"></i> Mis pedidos <span class="badge text-bg-dark ms-1">{{ $ordersCount }}</span>
-                </a>
+                @can('customer')
+                    <a href="{{ route('orders.index') }}" class="btn btn-outline-dark">
+                        <i class="bi bi-receipt me-1"></i> Mis pedidos <span class="badge text-bg-dark ms-1">{{ $ordersCount }}</span>
+                    </a>
+                @else
+                    <a href="{{ route('admin.index') }}" class="btn btn-outline-dark">
+                        <i class="bi bi-speedometer2 me-1"></i> Panel admin
+                    </a>
+                @endcan
             </div>
         </div>
 

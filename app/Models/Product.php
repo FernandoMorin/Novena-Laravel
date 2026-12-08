@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'description', 'price', 'image_path', 'is_featured', 'is_active', 'category_id'])]
+#[Fillable(['name', 'description', 'price', 'stock', 'image_path', 'is_featured', 'is_active', 'category_id'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -30,6 +30,7 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'stock' => 'integer',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
         ];

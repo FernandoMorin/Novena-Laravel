@@ -15,6 +15,18 @@ class UserSeeder extends Seeder
             'password' => 'admin123',
         ]);
 
+        User::factory()->ventas()->create([
+            'name' => 'Empleado de Ventas',
+            'email' => 'ventas@novena.com',
+            'password' => 'ventas123',
+        ]);
+
+        User::factory()->almacen()->create([
+            'name' => 'Empleado de Almacén',
+            'email' => 'almacen@novena.com',
+            'password' => 'almacen123',
+        ]);
+
         User::factory()->create([
             'name' => 'Usuario Demo',
             'email' => 'user@novena.com',

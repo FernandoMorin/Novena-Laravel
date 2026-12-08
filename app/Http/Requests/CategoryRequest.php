@@ -8,8 +8,6 @@ use Illuminate\Support\Str;
 
 class CategoryRequest extends FormRequest
 {
-    protected $errorBag = 'category';
-
     public function authorize(): bool
     {
         return $this->user()->can('admin');

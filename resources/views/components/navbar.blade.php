@@ -21,12 +21,14 @@
     </div>
 
     <div class="header-right">
-        <a href="{{ route('cart.index') }}" class="header-cart" aria-label="Carrito ({{ $cartCount }})">
-            <i class="bi bi-bag"></i>
-            @if ($cartCount > 0)
-                <span class="badge rounded-pill bg-danger">{{ $cartCount }}</span>
-            @endif
-        </a>
+        @can('customer')
+            <a href="{{ route('cart.index') }}" class="header-cart" aria-label="Carrito ({{ $cartCount }})">
+                <i class="bi bi-bag"></i>
+                @if ($cartCount > 0)
+                    <span class="badge rounded-pill bg-danger">{{ $cartCount }}</span>
+                @endif
+            </a>
+        @endcan
 
         @guest
             <a href="#" class="btn-login">INICIA SESIÓN</a>
@@ -37,8 +39,10 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow">
                     <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
-                    <li><a class="dropdown-item" href="{{ route('orders.index') }}"><i class="bi bi-receipt me-2"></i>Mis pedidos</a></li>
-                    @can('admin')
+                    @can('customer')
+                        <li><a class="dropdown-item" href="{{ route('orders.index') }}"><i class="bi bi-receipt me-2"></i>Mis pedidos</a></li>
+                    @endcan
+                    @can('staff')
                         <li><a class="dropdown-item" href="{{ route('admin.index') }}"><i class="bi bi-speedometer2 me-2"></i>Panel admin</a></li>
                     @endcan
                     <li><hr class="dropdown-divider"></li>
@@ -66,10 +70,17 @@
             <a class="nav-link" href="{{ route('home') }}#home">Home</a>
             <a class="nav-link" href="{{ route('home') }}#about">About</a>
             <a class="nav-link" href="{{ route('store') }}">Productos</a>
-            <a class="nav-link" href="{{ route('cart.index') }}">Carrito</a>
+            @can('customer')
+                <a class="nav-link" href="{{ route('cart.index') }}">Carrito</a>
+            @endcan
             @auth
-                <a class="nav-link" href="{{ route('orders.index') }}">Mis pedidos</a>
+                @can('customer')
+                    <a class="nav-link" href="{{ route('orders.index') }}">Mis pedidos</a>
+                @endcan
                 <a class="nav-link" href="{{ route('profile.edit') }}">Mi perfil</a>
+                @can('staff')
+                    <a class="nav-link" href="{{ route('admin.index') }}">Panel admin</a>
+                @endcan
             @endauth
         </nav>
     </div>

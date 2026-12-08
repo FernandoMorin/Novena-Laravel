@@ -24,16 +24,21 @@
                     <x-price :amount="$product->price" class="d-block fs-3 fw-bold text-brand mb-3" />
                     <p class="text-body-secondary">{{ $product->description }}</p>
 
-                    <form method="post" action="{{ route('cart.store', $product) }}" class="row g-2 align-items-end mt-3">
-                        @csrf
-                        <div class="col-4 col-sm-3">
-                            <label for="quantity" class="form-label small">Cantidad</label>
-                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ \App\Services\Cart::MAX_QUANTITY }}" class="form-control">
-                        </div>
-                        <div class="col">
-                            <button type="submit" class="btn btn-brand w-100"><i class="bi bi-bag-plus me-1"></i> Agregar al carrito</button>
-                        </div>
-                    </form>
+                    @cannot('customer')
+                    @elseif ($product->stock > 0)
+                        <form method="post" action="{{ route('cart.store', $product) }}" class="row g-2 align-items-end mt-3">
+                            @csrf
+                            <div class="col-4 col-sm-3">
+                                <label for="quantity" class="form-label small">Cantidad</label>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ min($product->stock, \App\Services\Cart::MAX_QUANTITY) }}" class="form-control">
+                            </div>
+                            <div class="col">
+                                <button type="submit" class="btn btn-brand w-100"><i class="bi bi-bag-plus me-1"></i> Agregar al carrito</button>
+                            </div>
+                        </form>
+                    @else
+                        <span class="badge text-bg-secondary fs-6 mt-3">Agotado</span>
+                    @endif
                     @error('quantity')
                         <div class="text-danger small mt-2">{{ $message }}</div>
                     @enderror

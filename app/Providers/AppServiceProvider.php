@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('admin', fn (User $user) => $user->isAdmin());
+        Gate::define('staff', fn (User $user) => $user->isStaff());
+        Gate::define('manage-orders', fn (User $user) => $user->hasRole('admin', 'ventas'));
+        Gate::define('manage-stock', fn (User $user) => $user->hasRole('admin', 'almacen'));
+        // Carrito y pedidos son para visitantes y clientes, no para los empleados.
+        Gate::define('customer', fn (?User $user) => ! $user?->isStaff());
         Paginator::useBootstrapFive();
     }
 }

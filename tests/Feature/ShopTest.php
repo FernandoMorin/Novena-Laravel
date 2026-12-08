@@ -6,11 +6,14 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ShopTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const DELIVERY = ['address' => 'Av. Carranza 100, San Luis Potosí', 'latitude' => 22.15, 'longitude' => -100.98];
 
     public function test_store_searches_paginates_and_shows_featured_only_on_its_front_page(): void
     {
@@ -60,16 +63,77 @@ class ShopTest extends TestCase
         $this->post("/carrito/{$oculto->id}", ['quantity' => 1]);
         $oculto->update(['is_active' => false]); // desactivado después de agregarlo: no se cobra
 
-        $this->post('/pedidos')->assertRedirect();
+        $this->get('/checkout')->assertOk()->assertSee('Taza');
+        $this->post('/pedidos', self::DELIVERY)->assertRedirect();
 
         $order = $user->orders()->with('items')->sole();
         $this->assertSame('200.00', $order->total);
         $this->assertSame('pendiente', $order->status);
         $this->assertSame(['Taza' => 2], $order->items->pluck('quantity', 'product_name')->all());
         $this->assertNull(session('cart'));
+        $this->assertSame(18, $taza->fresh()->stock);
 
         $this->get('/mis-pedidos')->assertOk()->assertSee('#'.$order->id);
-        $this->get("/mis-pedidos/{$order->id}")->assertOk()->assertSee('Taza');
+        // Al abrir el pedido sin pagar se consulta a Mercado Pago; aquí todavía no hay pago.
+        Http::fake(['api.mercadopago.com/v1/payments/search*' => Http::response(['results' => []])]);
+        $this->get("/mis-pedidos/{$order->id}")->assertOk()->assertSee('Taza')->assertSee('Por pagar');
+    }
+
+    public function test_checkout_fails_without_enough_stock(): void
+    {
+        $user = User::factory()->create();
+        $taza = Product::factory()->create(['name' => 'Taza', 'stock' => 1]);
+
+        $this->actingAs($user)->post("/carrito/{$taza->id}", ['quantity' => 2]);
+        $this->from('/checkout')->post('/pedidos', self::DELIVERY)->assertRedirect('/checkout')->assertSessionHasErrors('quantity');
+
+        $this->assertSame(0, $user->orders()->count());
+        $this->assertSame(1, $taza->fresh()->stock);
+    }
+
+    public function test_admin_manages_orders_and_cancelling_restores_stock(): void
+    {
+        $taza = Product::factory()->create(['stock' => 5]);
+        $order = Order::factory()->paid()->create();
+        $order->items()->create(['product_id' => $taza->id, 'product_name' => $taza->name, 'price' => $taza->price, 'quantity' => 2]);
+
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get('/admin/pedidos?estado=pendiente')->assertOk()->assertSee('#'.$order->id)
+            ->assertSee('<span class="ms-1 opacity-75">1</span>', false); // conteo entero, no "1.00"
+        $this->get('/admin/pedidos?estado=enviado')->assertDontSee('#'.$order->id);
+        $this->get("/admin/pedidos/{$order->id}")->assertOk()->assertSee($order->user->email);
+
+        $this->patch("/admin/pedidos/{$order->id}", ['status' => 'perdido'])->assertSessionHasErrors('status');
+        $this->patch("/admin/pedidos/{$order->id}", ['status' => 'enviado']);
+        $this->assertSame(5, $taza->fresh()->stock);
+
+        $this->patch("/admin/pedidos/{$order->id}", ['status' => 'cancelado']);
+        $this->assertSame('cancelado', $order->fresh()->status);
+        $this->assertSame(7, $taza->fresh()->stock);
+
+        $this->patch("/admin/pedidos/{$order->id}", ['status' => 'pendiente'])->assertSessionHasErrors('status');
+        $this->assertSame('cancelado', $order->fresh()->status);
+        $this->assertSame(7, $taza->fresh()->stock);
+    }
+
+    public function test_checkout_requires_a_point_on_the_map(): void
+    {
+        $user = User::factory()->create();
+        $taza = Product::factory()->create();
+        $this->actingAs($user)->post("/carrito/{$taza->id}", ['quantity' => 1]);
+
+        $this->get('/checkout')->assertOk();
+        $this->post('/pedidos', ['address' => 'Mi casa'])->assertSessionHasErrors(['latitude', 'longitude']);
+        $this->post('/pedidos', [...self::DELIVERY, 'latitude' => 120])->assertSessionHasErrors('latitude');
+        $this->assertSame(0, $user->orders()->count());
+
+        $this->post('/pedidos', [...self::DELIVERY, 'phone' => '444 123 4567']);
+        $order = $user->orders()->sole();
+        $this->assertSame('Av. Carranza 100, San Luis Potosí', $order->address);
+        $this->assertSame('22.1500000', $order->latitude);
+
+        $this->actingAs(User::factory()->ventas()->create());
+        $this->get("/admin/pedidos/{$order->id}")->assertSee('Av. Carranza 100')->assertSee('444 123 4567')->assertSee('data-map', false);
     }
 
     public function test_customers_only_see_their_own_orders(): void

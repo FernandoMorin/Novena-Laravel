@@ -1,6 +1,19 @@
 <x-page :title="'Pedido #'.$order->id">
     <div class="d-flex flex-wrap gap-3 align-items-center mb-4" data-reveal="left">
         <x-order-status :status="$order->status" />
+        <x-payment-status :status="$order->payment_status" />
+        @if (! $order->isPaid() && $order->status !== 'cancelado')
+            <form method="post" action="{{ route('orders.pay', $order) }}" target="_blank">
+                @csrf
+                <button type="submit" class="btn btn-brand btn-sm"><i class="bi bi-credit-card me-1"></i>Pagar con Mercado Pago</button>
+            </form>
+            @if ($order->mp_preference_id)
+                <form method="post" action="{{ route('orders.verify-payment', $order) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-dark btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Ya pagué, verificar pago</button>
+                </form>
+            @endif
+        @endif
         <span class="text-body-secondary"><i class="bi bi-calendar3 me-1"></i>{{ $order->created_at->format('d/m/Y H:i') }}</span>
         <a href="{{ route('orders.index') }}" class="ms-auto link-dark"><i class="bi bi-arrow-left"></i> Mis pedidos</a>
     </div>
@@ -42,4 +55,6 @@
             </table>
         </div>
     </div>
+
+    <x-delivery :order="$order" class="mt-4" data-reveal="up" />
 </x-page>

@@ -11,6 +11,8 @@
             @csrf
             <x-form.field label="Correo" type="email" name="email" :value="old('email')" required />
             <x-form.field label="Contraseña" type="password" name="password" required />
+            {{-- Guarda la cookie remember_web_*: la sesión sobrevive al cerrar el navegador. --}}
+            <label class="login-remember"><input type="checkbox" name="remember" value="1"> <span>Recordarme</span></label>
 
             <button type="submit" class="btn-submit">Iniciar sesión</button>
 

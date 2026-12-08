@@ -80,4 +80,20 @@
             </div>
         </div>
     </section>
+
+    <!-- ================= UBICACIÓN ================= -->
+    <section id="ubicacion" class="location">
+        <div class="container py-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-4" data-reveal="left">
+                    <h2 class="page-title">Visítanos</h2>
+                    <p class="mb-1"><i class="bi bi-geo-alt text-brand me-1"></i>{{ config('services.studio.address') }}</p>
+                    <p class="text-body-secondary">Ven a conocer el estudio y nuestros productos en persona.</p>
+                </div>
+                <div class="col-lg-8" data-reveal="right">
+                    <x-map :lat="config('services.studio.lat')" :lng="config('services.studio.lng')" class="shadow-sm" />
+                </div>
+            </div>
+        </div>
+    </section>
 </x-layout>
