@@ -6,6 +6,10 @@ Tienda en línea y panel de administración de Novena Studio, estudio de diseño
 
 Repositorio: https://github.com/FernandoMorin/MorinTorres_ProyectoFinal_Interactivas
 
+Documentación:
+- Manual de usuario: [`docs/manual-usuario.pdf`](docs/manual-usuario.pdf)
+- Mockups del panel de administración: [`docs/mockups-panel-admin.pdf`](docs/mockups-panel-admin.pdf)
+
 ---
 
 ## Tecnologías
